@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diseña tu restaurante buffet</title>
+<style>
+:root{--navy:#173b57;--ink:#243443;--muted:#667788;--line:#d8e0e7;--panel:#f4f7f9;--accent:#24765d}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,Arial;color:var(--ink);background:#edf1f4}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1240px)/2))}
+header h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{margin:5px 0 0;color:#dce7ef}
+main{max-width:1240px;margin:20px auto;padding:0 14px;display:grid;gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 2px 8px #1c34440b}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}
+button,.filebtn{border:1px solid #cbd5df;background:white;border-radius:8px;padding:9px 12px;cursor:pointer;font:inherit;font-size:14px}
+button:hover,.filebtn:hover{background:#edf5f2;border-color:#80aa9a}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{background:#1b614b;color:white}
+.mode button.active{background:#e2f0eb;border-color:#75a792;color:#174e3c}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}
+.toolbox{max-height:720px;overflow:auto}.group{margin-top:14px}.group h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#71808d;margin:0 0 6px}
+.tool{display:flex;width:100%;text-align:left;gap:8px;margin:5px 0;padding:8px;background:#f7f9fa}.tool span:first-child{font-size:18px}
+.canvas-wrap{min-width:0}.canvas-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+svg{display:block;width:100%;height:auto;background:#fffefa;border:1px solid #d6d9d4;border-radius:8px;touch-action:none}
+.piece{cursor:grab}.piece:active{cursor:grabbing}.piece.selected>rect:first-child{stroke:#df8520;stroke-width:3;stroke-dasharray:6 3}
+.piece text{pointer-events:none;user-select:none}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button:disabled{opacity:.45;cursor:not-allowed}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:#526373}input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5df;border-radius:8px;background:white;color:var(--ink);font:inherit;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#f3f6f8;border-radius:9px;padding:10px}.stat small{color:#697987}.stat strong{display:block;font-size:21px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.checks label{display:flex;gap:8px;align-items:flex-start;font-size:14px}.checks input{width:auto;margin:2px 0 0}
+#msg{min-height:20px;color:#426456;font-size:13px}
+footer{max-width:1240px;margin:0 auto 25px;padding:0 14px;color:#6b7882;font-size:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toolbox{max-height:none}.fields{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+@media print{body{background:white}header{background:white;color:#111;padding:0 0 12px}header p{color:#333}main{display:block;margin:0;max-width:none;padding:0}.card{box-shadow:none;border:0;padding:8px 0;break-inside:avoid}.layout{display:block}.toolbox,.mode,.actions,.no-print,footer{display:none!important}.canvas-wrap{width:100%}svg{max-height:520px}.fields{display:block}.fields label{display:inline-block;width:24%;vertical-align:top}input,select,textarea{border:0;padding:3px}.checks{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>DISEÑA TU RESTAURANTE BUFFET</h1><p>Actividad práctica de hostelería · Diseña, distribuye y justifica tu propio establecimiento</p></header>
+<main>
+<section class="card">
+ <div class="top"><div><h2>1. Datos del proyecto</h2><div class="muted">Completa tus datos antes de empezar. Tu trabajo se descargará en tu dispositivo.</div></div><div class="mode no-print"><button id="basic" class="active">Nivel básico</button> <button id="pro">Nivel profesional</button></div></div>
+ <div class="fields">
+  <label>Nombre y apellidos<input id="student" placeholder="Escribe tu nombre"></label>
+  <label>Grupo / curso<input id="class" placeholder="Ej. 1.º Hostelería"></label>
+  <label>Nombre del restaurante<input id="restaurant" value="Mi restaurante buffet"></label>
+  <label>Comensales previstos<input id="target" type="number" min="1" max="500" value="60"></label>
+  <label>Tipo de buffet<select id="type"><option>Buffet libre</option><option>Buffet temático</option><option>Buffet de hotel</option><option>Buffet de eventos</option><option>Buffet saludable</option></select></label>
+  <label>Superficie del local<select id="area"><option value="200">200 m² (20 × 10 m)</option><option value="300">300 m² (24 × 12,5 m aprox.)</option><option value="150">150 m² (15 × 10 m)</option></select></label>
+ </div>
+</section>
+<section class="card">
+ <div class="stats">
+  <div class="stat"><small>Superficie de referencia</small><strong id="areaStat">200 m²</strong></div>
+  <div class="stat"><small>Mesas colocadas</small><strong id="tables">0</strong></div>
+  <div class="stat"><small>Plazas estimadas</small><strong id="seats">0</strong></div>
+  <div class="stat"><small>Elementos en el plano</small><strong id="count">0</strong></div>
+ </div>
+</section>
+<section class="layout">
+ <aside class="card toolbox no-print"><h2>2. Biblioteca de elementos</h2><p class="muted">Pulsa para añadir al plano. Luego arrastra cada elemento a su posición.</p>
+ <div id="tools"></div>
+ </aside>
+ <section class="card canvas-wrap"><div class="canvas-head"><div><h2>3. Plano del restaurante</h2><div class="muted">Vista superior · arrastra los elementos · pulsa para seleccionarlos</div></div><span class="muted">Plano orientativo, no a escala constructiva</span></div>
+ <svg id="floor" viewBox="0 0 1000 550" role="img" aria-label="Plano interactivo del restaurante">
+ <defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#e1e3df" stroke-width="1"/></pattern></defs>
+ <rect x="10" y="10" width="980" height="530" rx="3" fill="#fffefa" stroke="#35424b" stroke-width="8"/><rect x="14" y="14" width="972" height="522" fill="url(#grid)"/>
+ <text x="22" y="32" font-size="11" fill="#777">20 m · Cada cuadrícula representa una referencia visual</text>
+ <path d="M450 540V500M450 500A40 40 0 0 1 490 540" fill="none" stroke="#23845b" stroke-width="3"/><text x="468" y="525" font-size="12" fill="#23845b">ENTRADA</text>
+ <g id="pieces"></g></svg>
+ <div class="actions no-print"><button id="rotate" disabled>↻ Girar 45°</button><button id="duplicate" disabled>＋ Duplicar</button><button id="delete" disabled>✕ Eliminar</button><button id="deselect">Deseleccionar</button><span id="selectedInfo" class="muted">Ningún elemento seleccionado.</span></div>
+ </section>
+</section>
+<section class="card"><h2>4. Comprobación del diseño</h2><p class="muted">Marca cada objetivo cuando lo hayas resuelto. En nivel profesional aparecerán retos adicionales.</p><div class="checks" id="checklist"></div></section>
+<section class="card"><h2>5. Memoria justificativa</h2><label>Explica las decisiones de tu diseño, los recorridos y cómo has organizado el servicio.<textarea id="notes" rows="5" placeholder="He situado la zona de buffet... La circulación de los clientes... La cocina y el office..."></textarea></label></section>
+<section class="card no-print"><h2>6. Entrega de la actividad</h2><p class="muted">Descarga el archivo del proyecto para conservar la distribución y la memoria. También puedes imprimirlo o guardarlo como PDF.</p>
+ <div class="actions"><button class="primary" id="download">Descargar mi proyecto (.json)</button><button id="upload">Abrir un proyecto guardado</button><button id="print">Imprimir / Guardar en PDF</button><button id="svgExport">Exportar plano como imagen SVG</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="msg" aria-live="polite"></p>
+</section>
+</main><footer>Recurso didáctico. Las dimensiones son orientativas: cualquier proyecto real debe cumplir la normativa vigente de accesibilidad, evacuación, incendios, higiene alimentaria y seguridad laboral.</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',svg=$('floor'),layer=$('pieces');
+const D={
+ table4:['Mesa 4 plazas','Comedor',68,58,'#d7b78e',4,'MESA 4'],table6:['Mesa 6 plazas','Comedor',78,65,'#d7b78e',6,'MESA 6'],table8:['Mesa 8 plazas','Comedor',90,72,'#d7b78e',8,'MESA 8'],chair:['Silla','Comedor',28,28,'#b5c8d8',0,'SILLA'],reception:['Recepción','Comedor',100,45,'#b7c8dd',0,'RECEPCIÓN'],
+ cold:['Buffet frío','Buffet',125,48,'#9ccfd5',0,'BUFFET FRÍO'],hot:['Buffet caliente','Buffet',125,48,'#efb77d',0,'BUFFET CALIENTE'],dessert:['Postres','Buffet',95,45,'#e6c6d9',0,'POSTRES'],drinks:['Bebidas','Buffet',95,45,'#a8c9e6',0,'BEBIDAS'],display:['Vitrina expositora','Buffet',100,45,'#b8d7c6',0,'VITRINA'],salad:['Ensaladas','Buffet',95,45,'#b8d5a5',0,'ENSALADAS'],ice:['Helados','Buffet',75,45,'#c7c7ed',0,'HELADOS'],
+ cook:['Cocina / cocción','Cocina y almacén',115,65,'#d5d5d5',0,'COCCIÓN'],prep:['Preparación','Cocina y almacén',110,55,'#c7d7b5',0,'PREPARACIÓN'],fridge:['Cámara frigorífica','Cocina y almacén',90,65,'#a9d8ed',0,'CÁMARA'],store:['Almacén','Cocina y almacén',90,65,'#d8cbb3',0,'ALMACÉN'],wash:['Office / lavado','Cocina y almacén',105,55,'#b6c8ce',0,'LAVADO'],sink:['Fregadero','Cocina y almacén',70,40,'#b7d4d8',0,'FREGADERO'],oven:['Horno','Cocina y almacén',65,50,'#c5c5c5',0,'HORNO'],worktop:['Mesa de trabajo','Cocina y almacén',95,45,'#d6d0bf',0,'TRABAJO'],
+ toilet:['Aseos','Servicios',85,65,'#c7b9df',0,'ASEOS'],exit:['Salida','Servicios',65,35,'#a8d1b3',0,'SALIDA'],hand:['Lavamanos','Servicios',55,40,'#b9dce2',0,'LAVAMANOS'],waste:['Residuos','Servicios',60,50,'#c5c5c5',0,'RESIDUOS'],pillar:['Pilar','Servicios',28,28,'#888',0,'PILAR'],fire:['Extintor','Servicios',28,28,'#e69b91',0,'EXTINTOR'],queue:['Zona de espera / cola','Servicios',120,40,'#ead99d',0,'ESPERA']
+};
+const cats=['Comedor','Buffet','Cocina y almacén','Servicios'];let items=[],sel=null,id=1,mode='basic',drag=null;
+const checks={basic:['Distribuir mesas y sillas para el número de comensales previsto.','Incorporar una zona de buffet.','Diseñar una zona de bebidas y postres.','Reservar espacio para cocina y almacén.','Mantener pasillos de circulación.'],pro:['Separar los circuitos de clientes y trabajadores.','Diferenciar alimentos fríos y calientes.','Prever recepción y almacenamiento de mercancías.','Incorporar lavado de vajilla y gestión de residuos.','Prever accesibilidad, salidas y evacuación.','Evitar cruces entre alimentos limpios y sucios.','Incluir equipos de trabajo y lavamanos.']};
+function elem(tag,attrs,parent){let e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.appendChild(e);return e}
+function buildTools(){let box=$('tools');cats.forEach(cat=>{let group=document.createElement('div');group.className='group';let h=document.createElement('h3');h.textContent=cat;group.append(h);Object.entries(D).filter(([k,v])=>v[1]===cat).forEach(([k,v])=>{let b=document.createElement('button');b.className='tool';b.innerHTML='<span>＋</span><span>'+v[0]+'</span>';b.onclick=()=>add(k);group.append(b)});box.append(group)})}
+function add(type,x=500,y=275){let a={id:id++,type,x,y,rot:0};items.push(a);select(a.id);render();return a}
+function render(){layer.innerHTML='';items.forEach(a=>{let d=D[a.type],g=elem('g',{class:'piece'+(a.id===sel?' selected':''),transform:`translate(${a.x} ${a.y}) rotate(${a.rot})`,'data-id':a.id},layer);elem('rect',{x:-d[2]/2,y:-d[3]/2,width:d[2],height:d[3],rx:5,fill:d[4],stroke:'#56616b','stroke-width':1.5},g);
+if(a.type.startsWith('table')){elem('circle',{cx:0,cy:0,r:Math.min(d[3]/3,13),fill:'#f8f5ed',stroke:'#927858','stroke-width':1.5},g);for(let n=0;n<d[5];n++){let t=2*Math.PI*n/d[5];elem('rect',{x:Math.cos(t)*(d[2]/2-5)-6,y:Math.sin(t)*(d[3]/2-5)-5,width:12,height:10,rx:2,fill:'#fff',stroke:'#68737b'},g)}}else{let t=elem('text',{x:0,y:4,'text-anchor':'middle','font-size':a.type==='reception'?10:11,'font-weight':600,fill:'#26343c'},g);t.textContent=d[6]}
+g.addEventListener('pointerdown',e=>{e.preventDefault();select(a.id);drag=a.id;svg.setPointerCapture(e.pointerId)})});stats()}
+function stats(){let t=items.filter(a=>a.type.startsWith('table'));$('tables').textContent=t.length;$('seats').textContent=t.reduce((s,a)=>s+D[a.type][5],0);$('count').textContent=items.length}
+function select(n){sel=n;let a=items.find(x=>x.id===n);['rotate','duplicate','delete'].forEach(k=>$(k).disabled=!a);$('selectedInfo').textContent=a?'Seleccionado: '+D[a.type][0]:'Ningún elemento seleccionado.';render()}
+function point(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('pointermove',e=>{if(drag===null)return;let p=point(e),a=items.find(x=>x.id===drag);if(a){a.x=Math.max(40,Math.min(960,p.x));a.y=Math.max(40,Math.min(510,p.y));render()}});svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);
+$('rotate').onclick=()=>{let a=items.find(x=>x.id===sel);if(a){a.rot=(a.rot+45)%360;render()}};$('duplicate').onclick=()=>{let a=items.find(x=>x.id===sel);if(a){let b={...a,id:id++,x:a.x+35,y:a.y+35};items.push(b);select(b.id)}};$('delete').onclick=()=>{items=items.filter(x=>x.id!==sel);select(null)};$('deselect').onclick=()=>select(null);
+function setMode(m){mode=m;$('basic').classList.toggle('active',m==='basic');$('pro').classList.toggle('active',m==='pro');$('checklist').innerHTML='';checks[m].forEach(t=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,document.createTextNode(t));$('checklist').append(l)})}
+$('basic').onclick=()=>setMode('basic');$('pro').onclick=()=>setMode('pro');
+$('area').onchange=()=>{$('areaStat').textContent=$('area').value+' m²';$('msg').textContent='La superficie elegida es orientativa; el plano mantiene una cuadrícula visual fija.'};
+function project(){return {version:1,student:$('student').value,group:$('class').value,restaurant:$('restaurant').value,target:$('target').value,type:$('type').value,area:$('area').value,notes:$('notes').value,mode,checks:[...$('checklist').querySelectorAll('input')].map(x=>x.checked),items,nextId:id}}
+$('download').onclick=()=>{let blob=new Blob([JSON.stringify(project(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Proyecto_buffet_'+(($('student').value||'alumno').trim().replace(/[^a-z0-9_-]/gi,'_'))+'.json';a.click();URL.revokeObjectURL(a.href);$('msg').textContent='Proyecto descargado. Envíalo al profesor como archivo adjunto.'};
+$('upload').onclick=()=>$('file').click();$('file').onchange=()=>{let f=$('file').files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let p=JSON.parse(r.result);$('student').value=p.student||'';$('class').value=p.group||'';$('restaurant').value=p.restaurant||'';$('target').value=p.target||60;$('type').value=p.type||'Buffet libre';$('area').value=p.area||200;$('areaStat').textContent=$('area').value+' m²';$('notes').value=p.notes||'';items=Array.isArray(p.items)?p.items:[];id=p.nextId||items.length+1;setMode(p.mode||'basic');[...$('checklist').querySelectorAll('input')].forEach((x,i)=>x.checked=!!(p.checks||[])[i]);select(null);$('msg').textContent='Proyecto recuperado correctamente.'}catch(e){$('msg').textContent='El archivo no tiene un formato válido.'}};r.readAsText(f)};
+$('print').onclick=()=>window.print();$('svgExport').onclick=()=>{let c=svg.cloneNode(true);c.setAttribute('xmlns',NS);let b=new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Plano_restaurante_buffet.svg';a.click();URL.revokeObjectURL(a.href)};
+buildTools();setMode('basic');render();
+})();
+</script>
+</body></html>
