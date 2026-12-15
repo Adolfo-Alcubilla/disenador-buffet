@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diseña tu restaurante buffet</title>
+<meta name="claude:search" content="Herramienta didáctica para diseñar la planta de un restaurante buffet. El alumno elige uno de los 27 tipos de buffet del catálogo, ve su oferta por estaciones con cantidades escaladas a sus comensales, alérgenos y fichas técnicas, arrastra mesas y estaciones sobre un plano y escribe una memoria justificativa. Es un planificador de distribución en sala con menú.">
+<style>
+/* VOICE: herramienta de aula, clara y práctica, fiel al estilo original del autor.
+   IDEA: la hoja de trabajo del jefe de sala: datos, menú, plano y memoria en una sola página.
+   PICTURE: el plano interactivo sigue siendo la pieza central; la oferta lo alimenta.
+   COLOUR and TYPE: los del original (azul marino, verde de acento), siempre en modo claro.
+   LAYOUT: tarjetas apiladas en el orden del trabajo del alumno. */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+:root{--navy:#173b57;--ink:#243443;--muted:#667788;--line:#d8e0e7;--panel:#f4f7f9;--accent:#24765d;--warn:#b5541b}
+[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,Arial;color:var(--ink);background:#edf1f4}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1240px)/2))}
+header h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{margin:5px 0 0;color:#dce7ef}
+main{max-width:1240px;margin:20px auto;padding:0 14px;display:grid;gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 2px 8px #1c34440b;min-width:0}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 8px}.muted{color:var(--muted);font-size:13px}
+button,.filebtn{border:1px solid #cbd5df;background:white;color:var(--ink);border-radius:8px;padding:9px 12px;cursor:pointer;font:inherit;font-size:14px}
+button:hover,.filebtn:hover{background:#edf5f2;border-color:#80aa9a}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{background:#1b614b;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #80aa9a;outline-offset:1px}
+.mode button.active{background:#e2f0eb;border-color:#75a792;color:#174e3c}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}
+.toolbox{max-height:720px;overflow:auto}.group{margin-top:14px}.group h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#71808d;margin:0 0 6px}
+.tool{display:flex;width:100%;text-align:left;gap:8px;margin:5px 0;padding:8px;background:#f7f9fa}.tool span:first-child{font-size:18px}
+.canvas-wrap{min-width:0}.canvas-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+svg{display:block;width:100%;height:auto;background:#fffefa;border:1px solid #d6d9d4;border-radius:8px;touch-action:none}
+.piece{cursor:grab}.piece:active{cursor:grabbing}.piece.selected>rect:first-child{stroke:#df8520;stroke-width:3;stroke-dasharray:6 3}
+.piece text{pointer-events:none;user-select:none}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}.actions button:disabled{opacity:.45;cursor:not-allowed}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:#526373}input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5df;border-radius:8px;background:white;color:var(--ink);font:inherit;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#f3f6f8;border-radius:9px;padding:10px}.stat small{color:#697987}.stat strong{display:block;font-size:21px}
+.stat em{font-style:normal;font-size:12px;display:block}.stat.warn{background:#fbeee4}.stat.warn em{color:var(--warn)}.stat.ok em{color:var(--accent)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.checks label{display:flex;gap:8px;align-items:flex-start;font-size:14px}.checks input{width:auto;margin:2px 0 0}
+#msg{min-height:20px;color:#426456;font-size:13px}
+footer{max-width:1240px;margin:0 auto 25px;padding:0 14px;color:#6b7882;font-size:12px}
+.offer-head{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{background:#eef3f6;border-radius:20px;padding:4px 10px;font-size:12px;color:#3c4d5b}
+.chip.on{background:#fbe6d6;color:#7a3610}.chip.off{opacity:.45}
+.factor{background:#e2f0eb;border-radius:10px;padding:12px;color:#174e3c}.factor strong{font-size:26px;display:block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:#526373;background:#f4f7f9}td.num{white-space:nowrap}
+.st-row td:first-child{font-weight:600}.linkbtn{padding:4px 9px;font-size:13px;white-space:nowrap}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}
+.station{border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;gap:8px;align-items:center;font-size:13px}
+.station i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid #56616b}.station b{display:block;font-size:14px}
+.station .st{margin-left:auto;font-size:12px;white-space:nowrap}.station .st.yes{color:var(--accent)}.station .st.no{color:var(--warn)}
+.empty{padding:16px;background:var(--panel);border-radius:9px;color:var(--muted)}
+.note{font-size:13px;color:#526373;margin:6px 0}
+#ficha{position:fixed;inset:0;background:#0f1d2899;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:9;overflow:auto}
+#ficha.open{display:flex}#ficha .box{background:white;border-radius:13px;max-width:720px;width:100%;padding:18px 20px;box-shadow:0 10px 40px #0005}
+#ficha h2{font-size:20px;margin-right:40px}#ficha .close{float:right}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toolbox{max-height:none}.fields{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.offer-head{grid-template-columns:1fr}.checks{grid-template-columns:1fr}}
+@media(max-width:460px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>DISEÑA TU RESTAURANTE BUFFET</h1><p>Actividad práctica de hostelería · Diseña, distribuye y justifica tu propio establecimiento</p></header>
+<main>
+<section class="card">
+ <div class="top"><div><h2>1. Datos del proyecto</h2><div class="muted">Completa tus datos antes de empezar. Tu trabajo se descargará en tu dispositivo.</div></div><div class="mode"><button id="basic" class="active">Nivel básico</button> <button id="pro">Nivel profesional</button></div></div>
+ <div class="fields">
+  <label>Nombre y apellidos<input id="student" placeholder="Escribe tu nombre"></label>
+  <label>Grupo / curso<input id="class" placeholder="Ej. 1.º Hostelería"></label>
+  <label>Nombre del restaurante<input id="restaurant" value="Mi restaurante buffet"></label>
+  <label>Comensales previstos<input id="target" type="number" min="1" max="500" value="80"></label>
+  <label>Tipo de buffet (catálogo)<select id="buffet"><option value="">Cargando catálogo…</option></select></label>
+  <label>Estilo del establecimiento<select id="type"><option>Buffet libre</option><option>Buffet temático</option><option>Buffet de hotel</option><option>Buffet de eventos</option><option>Buffet saludable</option></select></label>
+  <label>Superficie del local<select id="area"><option value="200">200 m² (20 × 10 m)</option><option value="300">300 m² (24 × 12,5 m aprox.)</option><option value="150">150 m² (15 × 10 m)</option></select></label>
+  <label id="menuWrap" hidden>Propuesta de menú<select id="menu"><option value="0">0</option></select></label>
+ </div>
+</section>
+<section class="card">
+ <h2>2. Oferta gastronómica</h2>
+ <div id="offer"></div>
+</section>
+<section class="card">
+ <div class="stats">
+  <div class="stat"><small>Superficie de referencia</small><strong id="areaStat">200 m²</strong></div>
+  <div class="stat"><small>Mesas colocadas</small><strong id="tables">0</strong></div>
+  <div class="stat" id="seatStat"><small>Plazas estimadas</small><strong id="seats">0</strong><em id="seatNote"></em></div>
+  <div class="stat"><small>Elementos en el plano</small><strong id="count">0</strong></div>
+ </div>
+</section>
+<section class="layout">
+ <aside class="card toolbox"><h2>3. Biblioteca de elementos</h2><p class="muted">Pulsa para añadir al plano. Luego arrastra cada elemento a su posición.</p>
+ <div id="tools"></div>
+ </aside>
+ <section class="card canvas-wrap"><div class="canvas-head"><div><h2>4. Plano del restaurante</h2><div class="muted">Vista superior · arrastra los elementos · pulsa para seleccionarlos</div></div><span class="muted">Plano orientativo, no a escala constructiva</span></div>
+ <svg id="floor" viewBox="0 0 1000 550" role="img" aria-label="Plano interactivo del restaurante">
+ <defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#e1e3df" stroke-width="1"/></pattern></defs>
+ <rect x="10" y="10" width="980" height="530" rx="3" fill="#fffefa" stroke="#35424b" stroke-width="8"/><rect x="14" y="14" width="972" height="522" fill="url(#grid)"/>
+ <text x="22" y="32" font-size="11" fill="#777">20 m · Cada cuadrícula representa una referencia visual</text>
+ <path d="M450 540V500M450 500A40 40 0 0 1 490 540" fill="none" stroke="#23845b" stroke-width="3"/><text x="468" y="525" font-size="12" fill="#23845b">ENTRADA</text>
+ <g id="pieces"></g></svg>
+ <div class="actions"><button id="rotate" disabled>↻ Girar 45°</button><button id="duplicate" disabled>＋ Duplicar</button><button id="delete" disabled>✕ Eliminar</button><button id="deselect">Deseleccionar</button><span id="selectedInfo" class="muted">Ningún elemento seleccionado.</span></div>
+ </section>
+</section>
+<section class="card"><h2>5. Comprobación del diseño</h2><p class="muted">Marca cada objetivo cuando lo hayas resuelto. En nivel profesional aparecerán retos adicionales.</p><div class="checks" id="checklist"></div></section>
+<section class="card"><h2>6. Memoria justificativa</h2><label>Explica las decisiones de tu diseño, los recorridos y cómo has organizado el servicio.<textarea id="notes" rows="7" placeholder="He situado la zona de buffet... La circulación de los clientes... La cocina y el office..."></textarea></label>
+ <div class="actions"><button id="insertSummary">Insertar resumen de la oferta</button><span class="muted">Añade al final de la memoria el tipo de buffet, las estaciones y los alérgenos, para que lo justifiques con tus palabras.</span></div></section>
+<section class="card"><h2>7. Entrega de la actividad</h2><p class="muted">Descarga el archivo del proyecto para conservar la distribución, la oferta y la memoria. El informe para imprimir se descarga como página web: ábrelo y elige Imprimir y Guardar como PDF.</p>
+ <div class="actions"><button class="primary" id="download">Descargar mi proyecto (.json)</button><button id="upload">Abrir un proyecto guardado</button><button id="print">Informe para imprimir o PDF (.html)</button><button id="svgExport">Exportar plano como imagen SVG</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="msg" aria-live="polite"></p>
+</section>
+</main><footer>Recurso didáctico. Las dimensiones son orientativas: cualquier proyecto real debe cumplir la normativa vigente de accesibilidad, evacuación, incendios, higiene alimentaria y seguridad laboral. Las cantidades del catálogo están calculadas para 80 comensales y se escalan de forma proporcional.</footer>
+<div id="ficha" role="dialog" aria-modal="true"><div class="box"><button class="close" id="fichaClose">✕ Cerrar</button><div id="fichaBody"></div></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',svg=$('floor'),layer=$('pieces');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D={
+ table4:['Mesa 4 plazas','Comedor',68,58,'#d7b78e',4,'MESA 4'],table6:['Mesa 6 plazas','Comedor',78,65,'#d7b78e',6,'MESA 6'],table8:['Mesa 8 plazas','Comedor',90,72,'#d7b78e',8,'MESA 8'],chair:['Silla','Comedor',28,28,'#b5c8d8',0,'SILLA'],reception:['Recepción','Comedor',100,45,'#b7c8dd',0,'RECEPCIÓN'],
+ cold:['Buffet frío','Buffet',125,48,'#9ccfd5',0,'BUFFET FRÍO'],hot:['Buffet caliente','Buffet',125,48,'#efb77d',0,'BUFFET CALIENTE'],dessert:['Postres','Buffet',95,45,'#e6c6d9',0,'POSTRES'],drinks:['Bebidas','Buffet',95,45,'#a8c9e6',0,'BEBIDAS'],display:['Vitrina expositora','Buffet',100,45,'#b8d7c6',0,'VITRINA'],salad:['Ensaladas','Buffet',95,45,'#b8d5a5',0,'ENSALADAS'],ice:['Helados','Buffet',75,45,'#c7c7ed',0,'HELADOS'],
+ bakery:['Panadería','Buffet',95,45,'#e9d3a8',0,'PANADERÍA'],live:['Estación en vivo','Buffet',115,55,'#f2a7a0',0,'EN VIVO'],grill:['Parrilla / brasa','Buffet',115,55,'#d99a7a',0,'PARRILLA'],steam:['Vapor','Buffet',95,45,'#cfe0c9',0,'VAPOR'],
+ cook:['Cocina / cocción','Cocina y almacén',115,65,'#d5d5d5',0,'COCCIÓN'],prep:['Preparación','Cocina y almacén',110,55,'#c7d7b5',0,'PREPARACIÓN'],fridge:['Cámara frigorífica','Cocina y almacén',90,65,'#a9d8ed',0,'CÁMARA'],store:['Almacén','Cocina y almacén',90,65,'#d8cbb3',0,'ALMACÉN'],wash:['Office / lavado','Cocina y almacén',105,55,'#b6c8ce',0,'LAVADO'],sink:['Fregadero','Cocina y almacén',70,40,'#b7d4d8',0,'FREGADERO'],oven:['Horno','Cocina y almacén',65,50,'#c5c5c5',0,'HORNO'],worktop:['Mesa de trabajo','Cocina y almacén',95,45,'#d6d0bf',0,'TRABAJO'],
+ toilet:['Aseos','Servicios',85,65,'#c7b9df',0,'ASEOS'],exit:['Salida','Servicios',65,35,'#a8d1b3',0,'SALIDA'],hand:['Lavamanos','Servicios',55,40,'#b9dce2',0,'LAVAMANOS'],waste:['Residuos','Servicios',60,50,'#c5c5c5',0,'RESIDUOS'],pillar:['Pilar','Servicios',28,28,'#888',0,'PILAR'],fire:['Extintor','Servicios',28,28,'#e69b91',0,'EXTINTOR'],queue:['Zona de espera / cola','Servicios',120,40,'#ead99d',0,'ESPERA']
+};
+const cats=['Comedor','Buffet','Cocina y almacén','Servicios'];let items=[],sel=null,id=1,mode='basic',drag=null;
+const checks={basic:['Distribuir mesas y sillas para el número de comensales previsto.','Incorporar una zona de buffet.','Diseñar una zona de bebidas y postres.','Reservar espacio para cocina y almacén.','Mantener pasillos de circulación.'],pro:['Separar los circuitos de clientes y trabajadores.','Diferenciar alimentos fríos y calientes.','Prever recepción y almacenamiento de mercancías.','Incorporar lavado de vajilla y gestión de residuos.','Prever accesibilidad, salidas y evacuación.','Evitar cruces entre alimentos limpios y sucios.','Incluir equipos de trabajo y lavamanos.']};
+
+/* ---------- Catálogo ---------- */
+let CAT=[],pending=null;
+const EMPTY='<div class="empty">Elige un tipo de buffet del catálogo en el paso 1 para ver su oferta por estaciones, las cantidades para tus comensales, los alérgenos y las fichas técnicas.</div>';
+const ALG=[['Gluten',/gluten/],['Crustáceos',/crust[aá]ceo/],['Huevo',/huevo/],['Pescado',/pescado/],['Cacahuetes',/cacahuete/],['Soja',/soja/],['Lácteos',/l[aá]cteo|leche/],['Frutos de cáscara',/frutos de c[aá]scara|frutos secos/],['Apio',/apio/],['Mostaza',/mostaza/],['Sésamo',/s[eé]samo/],['Sulfitos',/sulfito/],['Altramuces',/altramu/],['Moluscos',/molusco/]];
+const algOf=t=>{t=String(t).toLowerCase();return ALG.filter(a=>a[1].test(t)).map(a=>a[0])};
+const stationType=s=>{s=s.toLowerCase();if(/bebida/.test(s))return'drinks';if(/panader|scone/.test(s))return'bakery';if(/vivo|puesto|sushi/.test(s))return'live';if(/parrilla|brasa/.test(s))return'grill';if(/vapor/.test(s))return'steam';if(/postre|dulce|dolce|fruta/.test(s))return'dessert';if(/fr[ií]o|fr[ií]a|antipasti|meze|salado|ronda [123]/.test(s))return'cold';return'hot'};
+const shortLabel=s=>{let u=s.toUpperCase(),r=u.match(/^RONDA (\d+):\s*(.*)$/);if(r)u='R'+r[1]+' '+r[2];if(u.length<=16)return u;let [a,b]=u.split(/:\s*/);if(b&&b.length<=16)return b;return a.length<=16?a:u.slice(0,15)+'…'};
+const cur=()=>{let t=CAT.find(x=>x.id===$('buffet').value);if(!t)return null;let mi=Math.min(+$('menu').value||0,t.menus.length-1);return{t,mi,m:t.menus[mi]}};
+const diners=()=>Math.max(1,parseInt($('target').value)||80);
+const factor=()=>diners()/80;
+const fmtF=f=>f.toLocaleString('es-ES',{maximumFractionDigits:2});
+const fmt=(n,dec)=>(dec?Math.round(n*10)/10:Math.round(n)).toLocaleString('es-ES',{maximumFractionDigits:1});
+function scaleQty(str,f){str=String(str??'');if(f===1)return str;return str.replace(/(\d+(?:[.,]\d+)?)(\s*)(kg|g|L|ml|cl)?\b/g,(all,num,sp,u)=>{let v=parseFloat(num.replace(',','.'))*f,isInt=!/[.,]/.test(num);
+ if(!u)return(isInt?String(Math.ceil(v-1e-9)):fmt(v,1))+sp;
+ if(u==='g'&&v>=1000){v/=1000;u='kg'}else if(u==='kg'&&v<1){v*=1000;u='g'}else if(u==='ml'&&v>=1000){v/=1000;u='L'}else if(u==='L'&&v<1){v*=1000;u='ml'}
+ return fmt(v,(u==='kg'||u==='L')&&v<100)+sp+u})}
+function scaleCount(str,f){str=String(str??'');if(f===1)return str;return str.replace(/^(\d+)/,n=>String(Math.ceil(+n*f-1e-9)))}
+function scaledOffer(){let c=cur();if(!c)return[];let f=factor();return c.m.offer.map(r=>({st:r.st,d:r.d,q:scaleQty(r.q,f),u:scaleCount(r.u,f),a:r.a,alg:algOf(r.a),f:r.f}))}
+function stationsOf(){let c=cur();if(!c)return[];let seen=new Map();c.m.offer.forEach(r=>seen.set(r.st,(seen.get(r.st)||0)+1));
+ let list=[...seen].map(([st,n])=>({st,n,type:stationType(st)}));if(!list.some(s=>s.type==='drinks'))list.push({st:'Bebidas',n:0,type:'drinks',extra:true});return list}
+function fillBuffets(){$('buffet').innerHTML='<option value="">— Elige un tipo de buffet —</option>'+[['A','A. Formatos de servicio'],['B','B. Tradiciones regionales']].map(([k,n])=>'<optgroup label="'+esc(n)+'">'+CAT.filter(t=>t.cat===k).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.id+'. '+t.title)+'</option>').join('')+'</optgroup>').join('')}
+function fillMenus(){let t=CAT.find(x=>x.id===$('buffet').value);if(!t||t.menus.length<2){$('menuWrap').hidden=true;$('menu').innerHTML='<option value="0">0</option>';return}
+ $('menuWrap').hidden=false;$('menu').innerHTML=t.menus.map((m,i)=>'<option value="'+i+'">'+esc(m.name)+'</option>').join('')}
+function allergenCount(rows){let cnt={};rows.forEach(r=>r.alg.forEach(a=>cnt[a]=(cnt[a]||0)+1));return cnt}
+function renderOffer(){let c=cur(),box=$('offer');if(!c){box.innerHTML=EMPTY;return}
+ let {t,m}=c,f=factor(),rows=scaledOffer(),cnt=allergenCount(rows);
+ let labels=t.cat==='A'?['Momento','Cómo se come','Ejemplo']:['Región','Rasgo'];let info=t.info.slice(1).map((v,i)=>labels[i]?'<span class="chip">'+esc(labels[i])+': '+esc(v)+'</span>':'').join('');
+ let groups=[];rows.forEach(r=>{let g=groups.find(x=>x.st===r.st);if(!g)groups.push(g={st:r.st,rows:[]});g.rows.push(r)});
+ box.innerHTML='<div class="offer-head"><div><h3 style="margin-top:0">'+esc(t.id+'. '+t.title)+'</h3><div class="chips">'+info+'</div>'+t.expl.map(p=>'<p>'+esc(p)+'</p>').join('')+'<p><b>Gramaje:</b> '+esc(t.gram)+'</p><p><b>Ejemplo del catálogo:</b> '+esc(m.ej)+'</p></div>'+
+ '<div><div class="factor"><small>Cantidades calculadas para</small><strong>'+diners()+' comensales</strong><small>'+(f===1?'Es la base del catálogo (80 comensales).':'Base del catálogo: 80 comensales · factor ×'+fmtF(f)+' ('+Math.round(f*100)+' %)')+'</small></div>'+
+ '<h3>Alérgenos presentes</h3><div class="chips">'+ALG.map(([a])=>'<span class="chip '+(cnt[a]?'on':'off')+'">'+esc(a)+(cnt[a]?' · '+cnt[a]:'')+'</span>').join('')+'</div><p class="note">El número indica cuántos platos lo contienen. Revisa siempre la columna de alérgenos y la etiqueta del producto.</p></div></div>'+
+ '<h3>Oferta por estaciones</h3><div class="scroll"><table><thead><tr><th>Estación</th><th>Plato</th><th>Cantidad neta</th><th>Raciones</th><th>Alérgenos</th><th>Ficha</th></tr></thead><tbody>'+
+ groups.map(g=>g.rows.map((r,k)=>'<tr class="'+(k===0?'st-row':'')+'"><td>'+(k===0?esc(g.st):'')+'</td><td>'+esc(r.d)+'</td><td class="num">'+esc(r.q)+'</td><td>'+esc(r.u)+'</td><td>'+esc(r.a)+'</td><td>'+(r.f>=0?'<button class="linkbtn" data-f="'+r.f+'">Ver ficha</button>':'—')+'</td></tr>').join('')).join('')+'</tbody></table></div>'+
+ m.notes.map(p=>'<p class="note">'+esc(p)+'</p>').join('')+
+ '<h3>Estaciones para el plano</h3><p class="note">Cada estación del menú tiene un elemento en la biblioteca. Pulsa el botón para colocar las que falten en la parte superior del plano y después muévelas a su sitio.</p><div class="stations" id="stations"></div><div class="actions"><button class="primary" id="addStations">Añadir al plano las estaciones que faltan</button><span class="muted" id="stMsg"></span></div>';
+ box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openFicha(+b.dataset.f));$('addStations').onclick=addStations;renderStations()}
+function renderStations(){let el=$('stations');if(!el)return;el.innerHTML=stationsOf().map(s=>{let on=items.some(a=>a.st===s.st),d=D[s.type];return'<div class="station"><i style="background:'+d[4]+'"></i><div><b>'+esc(s.st)+'</b>'+esc(d[0])+(s.extra?' · agua y bebidas':' · '+s.n+(s.n===1?' plato':' platos'))+'</div><span class="st '+(on?'yes':'no')+'">'+(on?'✓ En el plano':'Falta')+'</span></div>'}).join('')}
+function addStations(){let x=40,y=72,added=0;stationsOf().forEach(s=>{if(items.some(a=>a.st===s.st))return;let d=D[s.type];if(x+d[2]+10>960){x=40;y+=70}items.push({id:id++,type:s.type,x:x+d[2]/2+10,y,rot:0,st:s.st,label:shortLabel(s.st)});x+=d[2]+18;added++});
+ select(null);let m=$('stMsg');if(m)m.textContent=added?added+' estaciones añadidas. Arrástralas a su posición.':'Todas las estaciones del menú ya están en el plano.'}
+function fichaHTML(fi,f,h){h=h||2;let c=cur();if(!c)return'';let x=c.m.fichas[fi];if(!x)return'';
+ return'<h'+h+'>Ficha técnica: '+esc(x.n.charAt(0).toUpperCase()+x.n.slice(1))+'</h'+h+'>'+(x.r?'<p>'+esc(x.r)+'</p>':'')+
+ (x.t.length?'<h'+(h+1)+'>Ingredientes en peso bruto'+(f!==1?' para '+diners()+' comensales':'')+'</h'+(h+1)+'><table><thead><tr><th>Ingrediente</th><th>Cantidad</th></tr></thead><tbody>'+x.t.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="num">'+esc(scaleQty(r[1],f))+'</td></tr>').join('')+'</tbody></table>':'')+
+ x.p.map(p=>'<p>'+esc(p)+'</p>').join('')+(f!==1?'<p class="note">La tabla de ingredientes está escalada a tus comensales. El texto de la ficha es el del catálogo, calculado para 80 comensales: multiplica sus cantidades por '+fmtF(f)+'. Los tiempos y las temperaturas no cambian.</p>':'')}
+function openFicha(fi){$('fichaBody').innerHTML=fichaHTML(fi,factor());$('ficha').classList.add('open');$('fichaClose').focus()}
+const closeFicha=()=>$('ficha').classList.remove('open');$('fichaClose').onclick=closeFicha;$('ficha').onclick=e=>{if(e.target.id==='ficha')closeFicha()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFicha()});
+$('buffet').onchange=()=>{fillMenus();renderOffer();seatNote()};$('menu').onchange=renderOffer;$('target').oninput=()=>{renderOffer();seatNote()};
+function applyBuffet(b){if(!b||!b.id)return;if(!CAT.length){pending=b;return}$('buffet').value=b.id;fillMenus();$('menu').value=String(b.menu||0);renderOffer();seatNote()}
+
+/* ---------- Plano (original, ampliado) ---------- */
+function elem(tag,attrs,parent){let e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.appendChild(e);return e}
+function buildTools(){let box=$('tools');cats.forEach(cat=>{let group=document.createElement('div');group.className='group';let h=document.createElement('h3');h.textContent=cat;group.append(h);Object.entries(D).filter(([k,v])=>v[1]===cat).forEach(([k,v])=>{let b=document.createElement('button');b.className='tool';b.innerHTML='<span>＋</span><span>'+v[0]+'</span>';b.onclick=()=>add(k);group.append(b)});box.append(group)})}
+function add(type,x=500,y=275){let a={id:id++,type,x,y,rot:0};items.push(a);select(a.id);return a}
+const isTable=a=>String(a.type).startsWith('table');
+function render(){layer.innerHTML='';items.forEach(a=>{let d=D[a.type],g=elem('g',{class:'piece'+(a.id===sel?' selected':''),transform:`translate(${a.x} ${a.y}) rotate(${a.rot})`,'data-id':a.id},layer);elem('rect',{x:-d[2]/2,y:-d[3]/2,width:d[2],height:d[3],rx:5,fill:d[4],stroke:'#56616b','stroke-width':1.5},g);
+ if(a.st){elem('title',{},g).textContent=a.st}
+ if(isTable(a)){elem('circle',{cx:0,cy:0,r:Math.min(d[3]/3,13),fill:'#f8f5ed',stroke:'#927858','stroke-width':1.5},g);for(let n=0;n<d[5];n++){let t=2*Math.PI*n/d[5];elem('rect',{x:Math.cos(t)*(d[2]/2-5)-6,y:Math.sin(t)*(d[3]/2-5)-5,width:12,height:10,rx:2,fill:'#fff',stroke:'#68737b'},g)}}
+ else{let lab=String(a.label||d[6]),fs=a.type==='reception'?10:Math.min(11,Math.max(7,(d[2]-10)/(lab.length*0.68)));elem('text',{x:0,y:4,'text-anchor':'middle','font-size':fs.toFixed(1),'font-weight':600,fill:'#26343c'},g).textContent=lab}
+ g.addEventListener('pointerdown',e=>{e.preventDefault();select(a.id);drag=a.id;svg.setPointerCapture(e.pointerId)})});stats();renderStations()}
+function seatsCount(){return items.filter(isTable).reduce((s,a)=>s+D[a.type][5],0)}
+function stats(){$('tables').textContent=items.filter(isTable).length;$('seats').textContent=seatsCount();$('count').textContent=items.length;seatNote()}
+function seatNote(){let s=seatsCount(),g=diners(),st=$('seatStat'),c=cur(),standing=!!(c&&c.t.info[2]==='De pie');
+ st.classList.toggle('warn',!standing&&s<g);st.classList.toggle('ok',!standing&&s>=g);$('seatNote').textContent=standing?'Formato de pie: las mesas son de apoyo':s>=g?'Cubre los '+g+' comensales':'Faltan '+(g-s)+' plazas para '+g+' comensales'}
+function select(n){sel=n;let a=items.find(x=>x.id===n);['rotate','duplicate','delete'].forEach(k=>$(k).disabled=!a);$('selectedInfo').textContent=a?'Seleccionado: '+D[a.type][0]+(a.st?' · '+a.st:''):'Ningún elemento seleccionado.';render()}
+function point(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('pointermove',e=>{if(drag===null)return;let p=point(e),a=items.find(x=>x.id===drag);if(a){a.x=Math.max(40,Math.min(960,p.x));a.y=Math.max(40,Math.min(510,p.y));render()}});svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);
+$('rotate').onclick=()=>{let a=items.find(x=>x.id===sel);if(a){a.rot=(a.rot+45)%360;render()}};$('duplicate').onclick=()=>{let a=items.find(x=>x.id===sel);if(a){let b={...a,id:id++,x:a.x+35,y:a.y+35};items.push(b);select(b.id)}};$('delete').onclick=()=>{items=items.filter(x=>x.id!==sel);select(null)};$('deselect').onclick=()=>select(null);
+function setMode(m){mode=m;$('basic').classList.toggle('active',m==='basic');$('pro').classList.toggle('active',m==='pro');$('checklist').innerHTML='';checks[m].forEach(t=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,document.createTextNode(t));$('checklist').append(l)})}
+$('basic').onclick=()=>setMode('basic');$('pro').onclick=()=>setMode('pro');
+$('area').onchange=()=>{$('areaStat').textContent=$('area').value+' m²';$('msg').textContent='La superficie elegida es orientativa; el plano mantiene una cuadrícula visual fija.'};
+
+/* ---------- Memoria ---------- */
+function summary(){let c=cur();if(!c)return'';let rows=scaledOffer(),cnt=allergenCount(rows),sts=stationsOf();
+ return'Oferta elegida: '+c.t.id+'. '+c.t.title+(c.t.menus.length>1?' · '+c.m.name:'')+', para '+diners()+' comensales.\nGramaje: '+c.t.gram+'\nEstaciones: '+sts.filter(s=>!s.extra).map(s=>s.st+' ('+s.n+(s.n===1?' plato)':' platos)')).join(', ')+'.\nPlatos: '+rows.length+'. Alérgenos presentes: '+(ALG.map(a=>a[0]).filter(a=>cnt[a]).join(', ')||'ninguno')+'.\nEstaciones colocadas en el plano: '+sts.filter(s=>items.some(a=>a.st===s.st)).length+' de '+sts.length+'.'}
+$('insertSummary').onclick=()=>{let s=summary(),n=$('notes');if(!s){$('msg').textContent='Elige primero un tipo de buffet del catálogo.';return}n.value=(n.value.trim()?n.value.trimEnd()+'\n\n':'')+'— Resumen de la oferta —\n'+s+'\n';n.focus()};
+
+/* ---------- Entrega ---------- */
+const dlP=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function saveFile(name,data,mime){let dl=await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),1500))]);
+ if(dl){try{await dl.save({filename:name,data});return'saved'}catch(e){let c=e&&e.code;if(c==='declined')return'declined';if(c==='rate_limited')return'busy';if(c==='host_unavailable')return'host'}}
+ try{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return'saved'}catch(e){return'error'}}
+const said={declined:'Descarga cancelada.',busy:'Hay otra descarga pendiente. Espera un momento y vuelve a intentarlo.',host:'Esta aplicación no puede guardar archivos. Abre la página en un navegador o en un ordenador.',error:'No se ha podido descargar el archivo.'};
+const fileBase=()=>($('student').value||'alumno').trim().replace(/[^a-z0-9_-]/gi,'_');
+function project(){let c=cur();return {version:2,student:$('student').value,group:$('class').value,restaurant:$('restaurant').value,target:$('target').value,type:$('type').value,area:$('area').value,notes:$('notes').value,mode,checks:[...$('checklist').querySelectorAll('input')].map(x=>x.checked),items,nextId:id,
+ buffet:c?{id:c.t.id,title:c.t.title,menu:c.mi,menuName:c.m.name,diners:diners(),factor:+factor().toFixed(3),stations:stationsOf().map(s=>({station:s.st,element:D[s.type][0],enPlano:items.some(a=>a.st===s.st)})),offer:scaledOffer().map(r=>({estacion:r.st,plato:r.d,cantidadNeta:r.q,raciones:r.u,alergenos:r.a}))}:null}}
+$('download').onclick=async()=>{let r=await saveFile('Proyecto_buffet_'+fileBase()+'.json',JSON.stringify(project(),null,2),'application/json');$('msg').textContent=r==='saved'?'Proyecto descargado. Envíalo al profesor como archivo adjunto.':said[r]};
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=()=>{let f=$('file').files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let p=JSON.parse(r.result);$('student').value=p.student||'';$('class').value=p.group||'';$('restaurant').value=p.restaurant||'';$('target').value=p.target||80;$('type').value=p.type||'Buffet libre';$('area').value=p.area||200;$('areaStat').textContent=$('area').value+' m²';$('notes').value=p.notes||'';
+ items=Array.isArray(p.items)?p.items.filter(a=>a&&D[a.type]):[];id=p.nextId||items.length+1;setMode(p.mode||'basic');[...$('checklist').querySelectorAll('input')].forEach((x,i)=>x.checked=!!(p.checks||[])[i]);
+ if(p.buffet&&p.buffet.id)applyBuffet(p.buffet);else{$('buffet').value='';fillMenus();renderOffer()}select(null);$('msg').textContent='Proyecto recuperado correctamente.'}catch(e){$('msg').textContent='El archivo no tiene un formato válido.'}$('file').value=''};r.readAsText(f)};
+function planSVG(){let c=svg.cloneNode(true);c.setAttribute('xmlns',NS);c.querySelectorAll('.selected').forEach(g=>g.classList.remove('selected'));return new XMLSerializer().serializeToString(c)}
+$('svgExport').onclick=async()=>{let r=await saveFile('Plano_restaurante_buffet.svg',planSVG(),'image/svg+xml');$('msg').textContent=r==='saved'?'Plano exportado como imagen SVG.':said[r]};
+function report(){let c=cur(),f=factor(),p=project(),rows=scaledOffer(),cl=[...$('checklist').querySelectorAll('label')].map(l=>(l.querySelector('input').checked?'☑ ':'☐ ')+l.textContent),used=[...new Set(rows.map(r=>r.f).filter(x=>x>=0))].sort((a,b)=>a-b);
+ let off=c?'<h2>Oferta gastronómica</h2><p><b>'+esc(c.t.id+'. '+c.t.title)+'</b>'+(c.t.menus.length>1?' · '+esc(c.m.name):'')+' · '+diners()+' comensales'+(f!==1?' (base 80, factor ×'+fmtF(f)+')':'')+'</p><p><b>Gramaje:</b> '+esc(c.t.gram)+'</p><table><thead><tr><th>Estación</th><th>Plato</th><th>Cantidad neta</th><th>Raciones</th><th>Alérgenos</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.st)+'</td><td>'+esc(r.d)+'</td><td>'+esc(r.q)+'</td><td>'+esc(r.u)+'</td><td>'+esc(r.a)+'</td></tr>').join('')+'</tbody></table>'+
+ '<h3>Estaciones en el plano</h3><ul>'+p.buffet.stations.map(s=>'<li>'+esc(s.station)+' → '+esc(s.element)+(s.enPlano?' ✓':' (sin colocar)')+'</li>').join('')+'</ul>':'<h2>Oferta gastronómica</h2><p><i>No se ha elegido un tipo de buffet del catálogo.</i></p>';
+ let fich=c?'<h2 class="pb">Fichas técnicas</h2>'+used.map(i=>'<div class="fi">'+fichaHTML(i,f,3)+'</div>').join(''):'';
+ return'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+esc('Proyecto buffet · '+(p.restaurant||''))+'</title><style>body{font:14px/1.5 system-ui,Arial;color:#222;max-width:900px;margin:24px auto;padding:0 16px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:24px 0 8px;border-bottom:2px solid #173b57;padding-bottom:4px}h3{font-size:15px;margin:16px 0 6px}h4{font-size:13px;margin:8px 0 4px}table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}th,td{border:1px solid #ccd;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eef2f5}.meta td{border:0;padding:2px 12px 2px 0}svg{width:100%;height:auto;border:1px solid #ccc}.memo{white-space:pre-wrap;border:1px solid #ccd;padding:10px;border-radius:6px}.fi{break-inside:avoid;border-top:1px solid #dde;padding-top:4px}.note{font-size:12px;color:#556}.hint{background:#eef6f2;padding:8px 12px;border-radius:6px}@media print{.hint{display:none}.pb{break-before:page}}</style></head><body>'+
+ '<p class="hint">Para guardarlo en PDF, pulsa Ctrl+P (Cmd+P en Mac) y elige «Guardar como PDF».</p><h1>'+esc(p.restaurant||'Restaurante buffet')+'</h1><table class="meta"><tr><td><b>Alumno:</b> '+esc(p.student)+'</td><td><b>Grupo:</b> '+esc(p.group)+'</td><td><b>Nivel:</b> '+(mode==='pro'?'profesional':'básico')+'</td></tr><tr><td><b>Comensales:</b> '+esc(p.target)+'</td><td><b>Estilo:</b> '+esc(p.type)+'</td><td><b>Superficie:</b> '+esc(p.area)+' m²</td></tr><tr><td><b>Mesas:</b> '+items.filter(isTable).length+'</td><td><b>Plazas:</b> '+seatsCount()+'</td><td><b>Elementos:</b> '+items.length+'</td></tr></table>'+
+ '<h2>Plano del restaurante</h2>'+planSVG()+off+'<h2>Comprobación del diseño</h2><ul style="list-style:none;padding:0">'+cl.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h2>Memoria justificativa</h2><div class="memo">'+(esc(p.notes)||'<i>Sin memoria.</i>')+'</div>'+fich+'</body></html>'}
+$('print').onclick=async()=>{let r=await saveFile('Informe_buffet_'+fileBase()+'.html',report(),'text/html');$('msg').textContent=r==='saved'?'Informe descargado. Ábrelo y pulsa Imprimir para guardarlo como PDF.':said[r]};
+
+buildTools();setMode('basic');$('offer').innerHTML=EMPTY;render();
+fetch('catalogo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CAT=d;fillBuffets();if(pending){applyBuffet(pending);pending=null}}).catch(()=>{$('buffet').innerHTML='<option value="">No se ha podido cargar el catálogo</option>'});
+})();
+</script>
+</body></html>
