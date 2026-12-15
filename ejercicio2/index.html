@@ -51,6 +51,11 @@ th{font-size:12px;color:#526373;background:#f4f7f9}td.num{white-space:nowrap}
 .station i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid #56616b}.station b{display:block;font-size:14px}
 .station .st{margin-left:auto;font-size:12px;white-space:nowrap}.station .st.yes{color:var(--accent)}.station .st.no{color:var(--warn)}
 .empty{padding:16px;background:var(--panel);border-radius:9px;color:var(--muted)}
+.custom-form{display:grid;gap:10px}.custom-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.custom-head,.custom-row{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(150px,1.4fr) minmax(100px,.7fr) minmax(100px,.7fr) minmax(150px,1fr) 44px;gap:8px;align:end}
+.custom-head{font-size:12px;color:#526373;font-weight:600}.custom-row label{margin:0}.custom-row input{margin-top:0}
+.custom-row .remove-dish{height:38px;padding:7px}
+@media(max-width:760px){.custom-meta{grid-template-columns:1fr}.custom-head{display:none}.custom-row{grid-template-columns:1fr 1fr}.custom-row label{margin:0}.custom-row .remove-dish{width:44px}}
 .note{font-size:13px;color:#526373;margin:6px 0}
 #ficha{position:fixed;inset:0;background:#0f1d2899;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:9;overflow:auto}
 #ficha.open{display:flex}#ficha .box{background:white;border-radius:13px;max-width:720px;width:100%;padding:18px 20px;box-shadow:0 10px 40px #0005}
@@ -97,8 +102,9 @@ th{font-size:12px;color:#526373;background:#f4f7f9}td.num{white-space:nowrap}
  <rect x="10" y="10" width="980" height="530" rx="3" fill="#fffefa" stroke="#35424b" stroke-width="8"/><rect x="14" y="14" width="972" height="522" fill="url(#grid)"/>
  <text x="22" y="32" font-size="11" fill="#777">20 m · Cada cuadrícula representa una referencia visual</text>
  <path d="M450 540V500M450 500A40 40 0 0 1 490 540" fill="none" stroke="#23845b" stroke-width="3"/><text x="468" y="525" font-size="12" fill="#23845b">ENTRADA</text>
+ <g id="customStations"></g>
  <g id="pieces"></g></svg>
- <div class="actions"><button id="rotate" disabled>↻ Girar 45°</button><button id="duplicate" disabled>＋ Duplicar</button><button id="delete" disabled>✕ Eliminar</button><button id="deselect">Deseleccionar</button><span id="selectedInfo" class="muted">Ningún elemento seleccionado.</span></div>
+ <div class="actions"><button id="rotate" disabled>↻ Girar 45°</button><button id="duplicate" disabled>＋ Duplicar</button><button id="delete" disabled>✕ Eliminar</button><button id="nameTray" disabled>✎ Nombre del plato</button><button id="deselect">Deseleccionar</button><span id="selectedInfo" class="muted">Ningún elemento seleccionado.</span></div>
  </section>
 </section>
 <section class="card"><h2>5. Comprobación del diseño</h2><p class="muted">Marca cada objetivo cuando lo hayas resuelto. En nivel profesional aparecerán retos adicionales.</p><div class="checks" id="checklist"></div></section>
@@ -117,6 +123,7 @@ const D={
  table4:['Mesa 4 plazas','Comedor',68,58,'#d7b78e',4,'MESA 4'],table6:['Mesa 6 plazas','Comedor',78,65,'#d7b78e',6,'MESA 6'],table8:['Mesa 8 plazas','Comedor',90,72,'#d7b78e',8,'MESA 8'],chair:['Silla','Comedor',28,28,'#b5c8d8',0,'SILLA'],reception:['Recepción','Comedor',100,45,'#b7c8dd',0,'RECEPCIÓN'],
  cold:['Buffet frío','Buffet',125,48,'#9ccfd5',0,'BUFFET FRÍO'],hot:['Buffet caliente','Buffet',125,48,'#efb77d',0,'BUFFET CALIENTE'],dessert:['Postres','Buffet',95,45,'#e6c6d9',0,'POSTRES'],drinks:['Bebidas','Buffet',95,45,'#a8c9e6',0,'BEBIDAS'],display:['Vitrina expositora','Buffet',100,45,'#b8d7c6',0,'VITRINA'],salad:['Ensaladas','Buffet',95,45,'#b8d5a5',0,'ENSALADAS'],ice:['Helados','Buffet',75,45,'#c7c7ed',0,'HELADOS'],
  bakery:['Panadería','Buffet',95,45,'#e9d3a8',0,'PANADERÍA'],live:['Estación en vivo','Buffet',115,55,'#f2a7a0',0,'EN VIVO'],grill:['Parrilla / brasa','Buffet',115,55,'#d99a7a',0,'PARRILLA'],steam:['Vapor','Buffet',95,45,'#cfe0c9',0,'VAPOR'],
+ coldtray:['Bandeja ficticia fría','Buffet',120,34,'#dff4f6',0,'BANDEJA FRÍA'],hottray:['Bandeja ficticia caliente','Buffet',120,34,'#fee6ce',0,'BANDEJA CALIENTE'],bakerytray:['Bandeja ficticia de panes','Buffet',120,34,'#f3dfb2',0,'BANDEJA DE PANES'],desserttray:['Bandeja ficticia de postres','Buffet',120,34,'#eed5e5',0,'BANDEJA DE POSTRES'],drinktray:['Bandeja ficticia de bebidas','Buffet',120,34,'#d7e8f7',0,'BANDEJA DE BEBIDAS'],
  cook:['Cocina / cocción','Cocina y almacén',115,65,'#d5d5d5',0,'COCCIÓN'],prep:['Preparación','Cocina y almacén',110,55,'#c7d7b5',0,'PREPARACIÓN'],fridge:['Cámara frigorífica','Cocina y almacén',90,65,'#a9d8ed',0,'CÁMARA'],store:['Almacén','Cocina y almacén',90,65,'#d8cbb3',0,'ALMACÉN'],wash:['Office / lavado','Cocina y almacén',105,55,'#b6c8ce',0,'LAVADO'],sink:['Fregadero','Cocina y almacén',70,40,'#b7d4d8',0,'FREGADERO'],oven:['Horno','Cocina y almacén',65,50,'#c5c5c5',0,'HORNO'],worktop:['Mesa de trabajo','Cocina y almacén',95,45,'#d6d0bf',0,'TRABAJO'],
  toilet:['Aseos','Servicios',85,65,'#c7b9df',0,'ASEOS'],exit:['Salida','Servicios',65,35,'#a8d1b3',0,'SALIDA'],hand:['Lavamanos','Servicios',55,40,'#b9dce2',0,'LAVAMANOS'],waste:['Residuos','Servicios',60,50,'#c5c5c5',0,'RESIDUOS'],pillar:['Pilar','Servicios',28,28,'#888',0,'PILAR'],fire:['Extintor','Servicios',28,28,'#e69b91',0,'EXTINTOR'],queue:['Zona de espera / cola','Servicios',120,40,'#ead99d',0,'ESPERA']
 };
@@ -125,12 +132,14 @@ const checks={basic:['Distribuir mesas y sillas para el número de comensales pr
 
 /* ---------- Catálogo ---------- */
 let CAT=[],pending=null;
+let customMeta={title:'',moment:'',service:'',gram:''};
+let customOffer=[];
 const EMPTY='<div class="empty">Elige un tipo de buffet del catálogo en el paso 1 para ver su oferta por estaciones, las cantidades para tus comensales, los alérgenos y las fichas técnicas.</div>';
 const ALG=[['Gluten',/gluten/],['Crustáceos',/crust[aá]ceo/],['Huevo',/huevo/],['Pescado',/pescado/],['Cacahuetes',/cacahuete/],['Soja',/soja/],['Lácteos',/l[aá]cteo|leche/],['Frutos de cáscara',/frutos de c[aá]scara|frutos secos/],['Apio',/apio/],['Mostaza',/mostaza/],['Sésamo',/s[eé]samo/],['Sulfitos',/sulfito/],['Altramuces',/altramu/],['Moluscos',/molusco/]];
 const algOf=t=>{t=String(t).toLowerCase();return ALG.filter(a=>a[1].test(t)).map(a=>a[0])};
 const stationType=s=>{s=s.toLowerCase();if(/bebida/.test(s))return'drinks';if(/panader|scone/.test(s))return'bakery';if(/vivo|puesto|sushi/.test(s))return'live';if(/parrilla|brasa/.test(s))return'grill';if(/vapor/.test(s))return'steam';if(/postre|dulce|dolce|fruta/.test(s))return'dessert';if(/fr[ií]o|fr[ií]a|antipasti|meze|salado|ronda [123]/.test(s))return'cold';return'hot'};
 const shortLabel=s=>{let u=s.toUpperCase(),r=u.match(/^RONDA (\d+):\s*(.*)$/);if(r)u='R'+r[1]+' '+r[2];if(u.length<=16)return u;let [a,b]=u.split(/:\s*/);if(b&&b.length<=16)return b;return a.length<=16?a:u.slice(0,15)+'…'};
-const cur=()=>{let t=CAT.find(x=>x.id===$('buffet').value);if(!t)return null;let mi=Math.min(+$('menu').value||0,t.menus.length-1);return{t,mi,m:t.menus[mi]}};
+const cur=()=>{if($('buffet').value==='__custom__'){let t={id:'__custom__',title:customMeta.title||'Mi propia propuesta de buffet',cat:'A',info:['Propuesta propia',customMeta.moment||'Sin definir',customMeta.service||'Sin definir','Actividad rellenada por el alumno'],expl:[customMeta.title?('Propuesta elaborada por el alumno: '+customMeta.title):'Completa los datos y añade los platos de tu buffet.'],gram:customMeta.gram||'Gramaje definido por el alumno.',menus:[{name:'Propuesta propia',ej:'',offer:customOffer.map(r=>({...r,f:-1})),notes:[],fichas:[]}]};return{t,mi:0,m:t.menus[0]}}let t=CAT.find(x=>x.id===$('buffet').value);if(!t)return null;let mi=Math.min(+$('menu').value||0,t.menus.length-1);return{t,mi,m:t.menus[mi]}};
 const diners=()=>Math.max(1,parseInt($('target').value)||80);
 const factor=()=>diners()/80;
 const fmtF=f=>f.toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -140,14 +149,15 @@ function scaleQty(str,f){str=String(str??'');if(f===1)return str;return str.repl
  if(u==='g'&&v>=1000){v/=1000;u='kg'}else if(u==='kg'&&v<1){v*=1000;u='g'}else if(u==='ml'&&v>=1000){v/=1000;u='L'}else if(u==='L'&&v<1){v*=1000;u='ml'}
  return fmt(v,(u==='kg'||u==='L')&&v<100)+sp+u})}
 function scaleCount(str,f){str=String(str??'');if(f===1)return str;return str.replace(/^(\d+)/,n=>String(Math.ceil(+n*f-1e-9)))}
-function scaledOffer(){let c=cur();if(!c)return[];let f=factor();return c.m.offer.map(r=>({st:r.st,d:r.d,q:scaleQty(r.q,f),u:scaleCount(r.u,f),a:r.a,alg:algOf(r.a),f:r.f}))}
+function scaledOffer(){let c=cur();if(!c)return[];if($('buffet').value==='__custom__')return c.m.offer.map(r=>({st:r.st||'Sin estación',d:r.d||'Plato sin definir',q:r.q||'—',u:r.u||'—',a:r.a||'Ninguno',alg:algOf(r.a||''),f:-1}));let f=factor();return c.m.offer.map(r=>({st:r.st,d:r.d,q:scaleQty(r.q,f),u:scaleCount(r.u,f),a:r.a,alg:algOf(r.a),f:r.f}))}
 function stationsOf(){let c=cur();if(!c)return[];let seen=new Map();c.m.offer.forEach(r=>seen.set(r.st,(seen.get(r.st)||0)+1));
  let list=[...seen].map(([st,n])=>({st,n,type:stationType(st)}));if(!list.some(s=>s.type==='drinks'))list.push({st:'Bebidas',n:0,type:'drinks',extra:true});return list}
-function fillBuffets(){$('buffet').innerHTML='<option value="">— Elige un tipo de buffet —</option>'+[['A','A. Formatos de servicio'],['B','B. Tradiciones regionales']].map(([k,n])=>'<optgroup label="'+esc(n)+'">'+CAT.filter(t=>t.cat===k).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.id+'. '+t.title)+'</option>').join('')+'</optgroup>').join('')}
+function fillBuffets(){$('buffet').innerHTML='<option value="">— Elige un tipo de buffet —</option>'+[['A','A. Formatos de servicio'],['B','B. Tradiciones regionales']].map(([k,n])=>'<optgroup label="'+esc(n)+'">'+CAT.filter(t=>t.cat===k).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.id+'. '+t.title)+'</option>').join('')+'</optgroup>').join('')+'<optgroup label="C. Propuesta propia"><option value="__custom__">C1. Mi propia propuesta de buffet</option></optgroup>'}
 function fillMenus(){let t=CAT.find(x=>x.id===$('buffet').value);if(!t||t.menus.length<2){$('menuWrap').hidden=true;$('menu').innerHTML='<option value="0">0</option>';return}
  $('menuWrap').hidden=false;$('menu').innerHTML=t.menus.map((m,i)=>'<option value="'+i+'">'+esc(m.name)+'</option>').join('')}
 function allergenCount(rows){let cnt={};rows.forEach(r=>r.alg.forEach(a=>cnt[a]=(cnt[a]||0)+1));return cnt}
 function renderOffer(){let c=cur(),box=$('offer');if(!c){box.innerHTML=EMPTY;return}
+ if($('buffet').value==='__custom__')return renderCustomOffer();
  let {t,m}=c,f=factor(),rows=scaledOffer(),cnt=allergenCount(rows);
  let labels=t.cat==='A'?['Momento','Cómo se come','Ejemplo']:['Región','Rasgo'];let info=t.info.slice(1).map((v,i)=>labels[i]?'<span class="chip">'+esc(labels[i])+': '+esc(v)+'</span>':'').join('');
  let groups=[];rows.forEach(r=>{let g=groups.find(x=>x.st===r.st);if(!g)groups.push(g={st:r.st,rows:[]});g.rows.push(r)});
@@ -159,24 +169,63 @@ function renderOffer(){let c=cur(),box=$('offer');if(!c){box.innerHTML=EMPTY;ret
  m.notes.map(p=>'<p class="note">'+esc(p)+'</p>').join('')+
  '<h3>Estaciones para el plano</h3><p class="note">Cada estación del menú tiene un elemento en la biblioteca. Pulsa el botón para colocar las que falten en la parte superior del plano y después muévelas a su sitio.</p><div class="stations" id="stations"></div><div class="actions"><button class="primary" id="addStations">Añadir al plano las estaciones que faltan</button><span class="muted" id="stMsg"></span></div>';
  box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openFicha(+b.dataset.f));$('addStations').onclick=addStations;renderStations()}
+function renderCustomOffer(){
+ let box=$('offer');
+ box.innerHTML='<div class="custom-form"><p class="muted">Completa todos los datos con tu propuesta. Cada alumno puede definir un buffet distinto.</p>'+
+ '<div class="custom-meta">'+
+ '<label>Nombre de la propuesta<input id="customTitle" value="'+esc(customMeta.title)+'" placeholder="Ej. Brunch mediterráneo"></label>'+
+ '<label>Momento del servicio<input id="customMoment" value="'+esc(customMeta.moment)+'" placeholder="Ej. Cena, 21:00 a 23:00"></label>'+
+ '<label>Cómo se come / estilo de servicio<input id="customService" value="'+esc(customMeta.service)+'" placeholder="Ej. Sentado, asistido o libre"></label>'+
+ '</div><label>Gramaje o criterio de cálculo<textarea id="customGram" rows="2" placeholder="Ej. 500 g por comensal">'+esc(customMeta.gram)+'</textarea></label>'+
+ '<h3>Platos de tu propuesta</h3><div class="scroll"><div class="custom-head"><span>Estación</span><span>Plato</span><span>Cantidad neta</span><span>Raciones</span><span>Alérgenos</span><span></span></div><div id="customRows"></div></div>'+
+ '<div class="actions"><button class="primary" id="addDish">＋ Añadir plato</button><button id="clearCustom">Vaciar propuesta</button></div></div>';
+ const drawRows=()=>{$('customRows').innerHTML=customOffer.map((r,i)=>'<div class="custom-row">'+
+ '<label><span class="muted">Estación</span><select data-custom="st" data-i="'+i+'"><option value="">Selecciona</option>'+['Frío','Caliente','Panes','Postres','Bebidas'].map(st=>'<option value="'+esc(st)+'"'+(r.st===st?' selected':'')+'>'+esc(st)+'</option>').join('')+'</select></label>'+
+ '<label><span class="muted">Plato</span><input data-custom="d" data-i="'+i+'" value="'+esc(r.d||'')+'" placeholder="Nombre del plato"></label>'+
+ '<label><span class="muted">Cantidad neta</span><input data-custom="q" data-i="'+i+'" value="'+esc(r.q||'')+'" placeholder="Ej. 4 kg"></label>'+
+ '<label><span class="muted">Raciones</span><input data-custom="u" data-i="'+i+'" value="'+esc(r.u||'')+'" placeholder="Ej. 80 × 50 g"></label>'+
+ '<label><span class="muted">Alérgenos</span><input data-custom="a" data-i="'+i+'" value="'+esc(r.a||'')+'" placeholder="Ej. Gluten, lácteos"></label>'+
+ '<button class="remove-dish" data-remove="'+i+'" title="Eliminar plato">✕</button></div>').join('');
+ box.querySelectorAll('[data-custom]').forEach(input=>input.oninput=()=>{customOffer[+input.dataset.i][input.dataset.custom]=input.value});
+ box.querySelectorAll('[data-remove]').forEach(button=>button.onclick=()=>{customOffer.splice(+button.dataset.remove,1);drawRows();renderStations();render()})};
+ drawRows();
+ if(!customOffer.length)customOffer.push({st:'',d:'',q:'',u:'',a:''});drawRows();
+ ['customTitle','customMoment','customService','customGram'].forEach(id=>{$(id).oninput=()=>{customMeta[id==='customTitle'?'title':id==='customMoment'?'moment':id==='customService'?'service':'gram']=$(id).value}});
+ $('addDish').onclick=()=>{customOffer.push({st:'',d:'',q:'',u:'',a:''});drawRows();renderStations();render()};
+ $('clearCustom').onclick=()=>{customOffer=[];drawRows();renderStations();render()};
+ ensureCustomStations();
+ renderStations();
+}
 function renderStations(){let el=$('stations');if(!el)return;el.innerHTML=stationsOf().map(s=>{let on=items.some(a=>a.st===s.st),d=D[s.type];return'<div class="station"><i style="background:'+d[4]+'"></i><div><b>'+esc(s.st)+'</b>'+esc(d[0])+(s.extra?' · agua y bebidas':' · '+s.n+(s.n===1?' plato':' platos'))+'</div><span class="st '+(on?'yes':'no')+'">'+(on?'✓ En el plano':'Falta')+'</span></div>'}).join('')}
-function addStations(){let x=40,y=72,added=0;stationsOf().forEach(s=>{if(items.some(a=>a.st===s.st))return;let d=D[s.type];if(x+d[2]+10>960){x=40;y+=70}items.push({id:id++,type:s.type,x:x+d[2]/2+10,y,rot:0,st:s.st,label:shortLabel(s.st)});x+=d[2]+18;added++});
- select(null);let m=$('stMsg');if(m)m.textContent=added?added+' estaciones añadidas. Arrástralas a su posición.':'Todas las estaciones del menú ya están en el plano.'}
+const trayTypeFor=st=>{st=String(st||'').toLowerCase();if(/bebid|bebida/.test(st))return'drinktray';if(/postre|dulce/.test(st))return'desserttray';if(/pan|panader/.test(st))return'bakerytray';if(/caliente|vivo|cocina/.test(st))return'hottray';return'coldtray'};
+function addStations(){let x=40,y=72,added=0;stationsOf().forEach(s=>{if(!items.some(a=>a.st===s.st)){let d=D[s.type];if(x+d[2]+10>960){x=40;y+=70}items.push({id:id++,type:s.type,x:x+d[2]/2+10,y,rot:0,st:s.st,label:shortLabel(s.st)});x+=d[2]+18;added++}});
+ if($('buffet').value==='__custom__'){customOffer.forEach((r,i)=>{let st=String(r.st||'').trim();if(!st)return;let tt=trayTypeFor(st),d=D[tt];if(items.some(a=>a.trayDish===r.d&&a.st===st))return;if(x+d[2]+10>960){x=40;y+=70}items.push({id:id++,type:tt,x:x+d[2]/2+10,y:y+50,rot:0,st,trayDish:r.d||'Bandeja sin nombre',label:r.d||'BANDEJA '+(i+1)});x+=d[2]+18;added++})}
+ select(null);let m=$('stMsg');if(m)m.textContent=added?added+' elemento(s) añadidos. Arrástralos a su posición.':'Todas las estaciones y bandejas ya están en el plano.'}
 function fichaHTML(fi,f,h){h=h||2;let c=cur();if(!c)return'';let x=c.m.fichas[fi];if(!x)return'';
  return'<h'+h+'>Ficha técnica: '+esc(x.n.charAt(0).toUpperCase()+x.n.slice(1))+'</h'+h+'>'+(x.r?'<p>'+esc(x.r)+'</p>':'')+
  (x.t.length?'<h'+(h+1)+'>Ingredientes en peso bruto'+(f!==1?' para '+diners()+' comensales':'')+'</h'+(h+1)+'><table><thead><tr><th>Ingrediente</th><th>Cantidad</th></tr></thead><tbody>'+x.t.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="num">'+esc(scaleQty(r[1],f))+'</td></tr>').join('')+'</tbody></table>':'')+
  x.p.map(p=>'<p>'+esc(p)+'</p>').join('')+(f!==1?'<p class="note">La tabla de ingredientes está escalada a tus comensales. El texto de la ficha es el del catálogo, calculado para 80 comensales: multiplica sus cantidades por '+fmtF(f)+'. Los tiempos y las temperaturas no cambian.</p>':'')}
 function openFicha(fi){$('fichaBody').innerHTML=fichaHTML(fi,factor());$('ficha').classList.add('open');$('fichaClose').focus()}
 const closeFicha=()=>$('ficha').classList.remove('open');$('fichaClose').onclick=closeFicha;$('ficha').onclick=e=>{if(e.target.id==='ficha')closeFicha()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFicha()});
-$('buffet').onchange=()=>{fillMenus();renderOffer();seatNote()};$('menu').onchange=renderOffer;$('target').oninput=()=>{renderOffer();seatNote()};
-function applyBuffet(b){if(!b||!b.id)return;if(!CAT.length){pending=b;return}$('buffet').value=b.id;fillMenus();$('menu').value=String(b.menu||0);renderOffer();seatNote()}
+$('buffet').onchange=()=>{fillMenus();renderOffer();seatNote();if($('buffet').value==='__custom__')ensureCustomStations()};$('menu').onchange=renderOffer;$('target').oninput=()=>{renderOffer();seatNote()};
+function applyBuffet(b){if(!b||!b.id)return;if(!CAT.length){pending=b;return}$('buffet').value=b.id;fillMenus();$('menu').value=String(b.menu||0);renderOffer();seatNote();if(b.id==='__custom__')ensureCustomStations()}
 
 /* ---------- Plano (original, ampliado) ---------- */
 function elem(tag,attrs,parent){let e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.appendChild(e);return e}
 function buildTools(){let box=$('tools');cats.forEach(cat=>{let group=document.createElement('div');group.className='group';let h=document.createElement('h3');h.textContent=cat;group.append(h);Object.entries(D).filter(([k,v])=>v[1]===cat).forEach(([k,v])=>{let b=document.createElement('button');b.className='tool';b.innerHTML='<span>＋</span><span>'+v[0]+'</span>';b.onclick=()=>add(k);group.append(b)});box.append(group)})}
 function add(type,x=500,y=275){let a={id:id++,type,x,y,rot:0};items.push(a);select(a.id);return a}
 const isTable=a=>String(a.type).startsWith('table');
-function render(){layer.innerHTML='';items.forEach(a=>{let d=D[a.type],g=elem('g',{class:'piece'+(a.id===sel?' selected':''),transform:`translate(${a.x} ${a.y}) rotate(${a.rot})`,'data-id':a.id},layer);elem('rect',{x:-d[2]/2,y:-d[3]/2,width:d[2],height:d[3],rx:5,fill:d[4],stroke:'#56616b','stroke-width':1.5},g);
+const isTray=a=>/tray$/.test(String(a.type));
+function renderCustomStations(){let g=$('customStations');g.innerHTML='';if($('buffet').value!=='__custom__')return;
+ const names=['Frío','Caliente','Panes','Postres','Bebidas'],colors=['#dff4f6','#fee6ce','#f3dfb2','#eed5e5','#d7e8f7'];
+ names.forEach((name,i)=>{let x=30+i*192;elem('rect',{x,y:65,width:180,height:445,rx:8,fill:colors[i],opacity:.24,stroke:'#73818a','stroke-width':2,'stroke-dasharray':'8 5'},g);elem('text',{x:x+90,y:92,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#314250'},g).textContent=name.toUpperCase()})
+}
+function ensureCustomStations(){if($('buffet').value!=='__custom__')return;
+ [['Frío','coldtray',120],['Caliente','hottray',312],['Panes','bakerytray',504],['Postres','desserttray',696],['Bebidas','drinktray',888]].forEach(([st,type,x])=>{
+  if(!items.some(a=>a.type===type&&a.st===st))items.push({id:id++,type,x,y:145,rot:0,st,label:'Nombre del plato',trayDish:''})
+ });render()
+}
+function render(){renderCustomStations();layer.innerHTML='';items.forEach(a=>{let d=D[a.type],g=elem('g',{class:'piece'+(a.id===sel?' selected':''),transform:`translate(${a.x} ${a.y}) rotate(${a.rot})`,'data-id':a.id},layer);elem('rect',{x:-d[2]/2,y:-d[3]/2,width:d[2],height:d[3],rx:5,fill:d[4],stroke:'#56616b','stroke-width':1.5},g);
  if(a.st){elem('title',{},g).textContent=a.st}
  if(isTable(a)){elem('circle',{cx:0,cy:0,r:Math.min(d[3]/3,13),fill:'#f8f5ed',stroke:'#927858','stroke-width':1.5},g);for(let n=0;n<d[5];n++){let t=2*Math.PI*n/d[5];elem('rect',{x:Math.cos(t)*(d[2]/2-5)-6,y:Math.sin(t)*(d[3]/2-5)-5,width:12,height:10,rx:2,fill:'#fff',stroke:'#68737b'},g)}}
  else{let lab=String(a.label||d[6]),fs=a.type==='reception'?10:Math.min(11,Math.max(7,(d[2]-10)/(lab.length*0.68)));elem('text',{x:0,y:4,'text-anchor':'middle','font-size':fs.toFixed(1),'font-weight':600,fill:'#26343c'},g).textContent=lab}
@@ -185,10 +234,11 @@ function seatsCount(){return items.filter(isTable).reduce((s,a)=>s+D[a.type][5],
 function stats(){$('tables').textContent=items.filter(isTable).length;$('seats').textContent=seatsCount();$('count').textContent=items.length;seatNote()}
 function seatNote(){let s=seatsCount(),g=diners(),st=$('seatStat'),c=cur(),standing=!!(c&&c.t.info[2]==='De pie');
  st.classList.toggle('warn',!standing&&s<g);st.classList.toggle('ok',!standing&&s>=g);$('seatNote').textContent=standing?'Formato de pie: las mesas son de apoyo':s>=g?'Cubre los '+g+' comensales':'Faltan '+(g-s)+' plazas para '+g+' comensales'}
-function select(n){sel=n;let a=items.find(x=>x.id===n);['rotate','duplicate','delete'].forEach(k=>$(k).disabled=!a);$('selectedInfo').textContent=a?'Seleccionado: '+D[a.type][0]+(a.st?' · '+a.st:''):'Ningún elemento seleccionado.';render()}
+function select(n){sel=n;let a=items.find(x=>x.id===n);['rotate','duplicate','delete','nameTray'].forEach(k=>$(k).disabled=!(a&&(k!=='nameTray'||isTray(a))));$('selectedInfo').textContent=a?'Seleccionado: '+D[a.type][0]+(a.st?' · '+a.st:''):'Ningún elemento seleccionado.';render()}
 function point(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 svg.addEventListener('pointermove',e=>{if(drag===null)return;let p=point(e),a=items.find(x=>x.id===drag);if(a){a.x=Math.max(40,Math.min(960,p.x));a.y=Math.max(40,Math.min(510,p.y));render()}});svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);
 $('rotate').onclick=()=>{let a=items.find(x=>x.id===sel);if(a){a.rot=(a.rot+45)%360;render()}};$('duplicate').onclick=()=>{let a=items.find(x=>x.id===sel);if(a){let b={...a,id:id++,x:a.x+35,y:a.y+35};items.push(b);select(b.id)}};$('delete').onclick=()=>{items=items.filter(x=>x.id!==sel);select(null)};$('deselect').onclick=()=>select(null);
+$('nameTray').onclick=()=>{let a=items.find(x=>x.id===sel);if(!a||!isTray(a))return;let name=window.prompt('Nombre del plato que irá en esta bandeja',a.trayDish||a.label||'');if(name===null)return;a.trayDish=name.trim();a.label=a.trayDish||'Nombre del plato';render()};
 function setMode(m){mode=m;$('basic').classList.toggle('active',m==='basic');$('pro').classList.toggle('active',m==='pro');$('checklist').innerHTML='';checks[m].forEach(t=>{let l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';l.append(i,document.createTextNode(t));$('checklist').append(l)})}
 $('basic').onclick=()=>setMode('basic');$('pro').onclick=()=>setMode('pro');
 $('area').onchange=()=>{$('areaStat').textContent=$('area').value+' m²';$('msg').textContent='La superficie elegida es orientativa; el plano mantiene una cuadrícula visual fija.'};
@@ -205,12 +255,13 @@ async function saveFile(name,data,mime){let dl=await Promise.race([dlP,new Promi
  try{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return'saved'}catch(e){return'error'}}
 const said={declined:'Descarga cancelada.',busy:'Hay otra descarga pendiente. Espera un momento y vuelve a intentarlo.',host:'Esta aplicación no puede guardar archivos. Abre la página en un navegador o en un ordenador.',error:'No se ha podido descargar el archivo.'};
 const fileBase=()=>($('student').value||'alumno').trim().replace(/[^a-z0-9_-]/gi,'_');
-function project(){let c=cur();return {version:2,student:$('student').value,group:$('class').value,restaurant:$('restaurant').value,target:$('target').value,type:$('type').value,area:$('area').value,notes:$('notes').value,mode,checks:[...$('checklist').querySelectorAll('input')].map(x=>x.checked),items,nextId:id,
+function project(){let c=cur();return {version:2,student:$('student').value,group:$('class').value,restaurant:$('restaurant').value,target:$('target').value,type:$('type').value,area:$('area').value,notes:$('notes').value,mode,checks:[...$('checklist').querySelectorAll('input')].map(x=>x.checked),items,nextId:id,custom:$('buffet').value==='__custom__'?{meta:customMeta,offer:customOffer}:null,
  buffet:c?{id:c.t.id,title:c.t.title,menu:c.mi,menuName:c.m.name,diners:diners(),factor:+factor().toFixed(3),stations:stationsOf().map(s=>({station:s.st,element:D[s.type][0],enPlano:items.some(a=>a.st===s.st)})),offer:scaledOffer().map(r=>({estacion:r.st,plato:r.d,cantidadNeta:r.q,raciones:r.u,alergenos:r.a}))}:null}}
 $('download').onclick=async()=>{let r=await saveFile('Proyecto_buffet_'+fileBase()+'.json',JSON.stringify(project(),null,2),'application/json');$('msg').textContent=r==='saved'?'Proyecto descargado. Envíalo al profesor como archivo adjunto.':said[r]};
 $('upload').onclick=()=>$('file').click();
 $('file').onchange=()=>{let f=$('file').files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let p=JSON.parse(r.result);$('student').value=p.student||'';$('class').value=p.group||'';$('restaurant').value=p.restaurant||'';$('target').value=p.target||80;$('type').value=p.type||'Buffet libre';$('area').value=p.area||200;$('areaStat').textContent=$('area').value+' m²';$('notes').value=p.notes||'';
  items=Array.isArray(p.items)?p.items.filter(a=>a&&D[a.type]):[];id=p.nextId||items.length+1;setMode(p.mode||'basic');[...$('checklist').querySelectorAll('input')].forEach((x,i)=>x.checked=!!(p.checks||[])[i]);
+ if(p.custom){customMeta=p.custom.meta||customMeta;customOffer=Array.isArray(p.custom.offer)?p.custom.offer:[]}
  if(p.buffet&&p.buffet.id)applyBuffet(p.buffet);else{$('buffet').value='';fillMenus();renderOffer()}select(null);$('msg').textContent='Proyecto recuperado correctamente.'}catch(e){$('msg').textContent='El archivo no tiene un formato válido.'}$('file').value=''};r.readAsText(f)};
 function planSVG(){let c=svg.cloneNode(true);c.setAttribute('xmlns',NS);c.querySelectorAll('.selected').forEach(g=>g.classList.remove('selected'));return new XMLSerializer().serializeToString(c)}
 $('svgExport').onclick=async()=>{let r=await saveFile('Plano_restaurante_buffet.svg',planSVG(),'image/svg+xml');$('msg').textContent=r==='saved'?'Plano exportado como imagen SVG.':said[r]};
