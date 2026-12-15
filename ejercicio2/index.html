@@ -282,7 +282,7 @@ function report(){let c=cur(),f=factor(),p=project(),rows=scaledOffer(),cl=[...$
 $('print').onclick=async()=>{let r=await saveFile('Informe_buffet_'+fileBase()+'.html',report(),'text/html');$('msg').textContent=r==='saved'?'Informe descargado. Ábrelo y pulsa Imprimir para guardarlo como PDF.':said[r]};
 
 buildTools();setMode('basic');$('offer').innerHTML=EMPTY;render();
-fetch('catalogo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CAT=d;fillBuffets();if(pending){applyBuffet(pending);pending=null}}).catch(()=>{$('buffet').innerHTML='<option value="">No se ha podido cargar el catálogo</option>'});
+fetch('catalogo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CAT=d;fillBuffets();$('buffet').value='__custom__';fillMenus();renderOffer();ensureCustomStations();seatNote();if(pending){applyBuffet(pending);pending=null}}).catch(()=>{$('buffet').innerHTML='<option value="">No se ha podido cargar el catálogo</option>'});
 })();
 </script>
 </body></html>
