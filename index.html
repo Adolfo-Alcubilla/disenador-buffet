@@ -221,6 +221,15 @@ function renderCustomStations(){let g=$('customStations');g.innerHTML='';if($('b
  names.forEach((name,i)=>{let x=30+i*192;elem('rect',{x,y:65,width:180,height:445,rx:8,fill:colors[i],opacity:.24,stroke:'#73818a','stroke-width':2,'stroke-dasharray':'8 5'},g);elem('text',{x:x+90,y:92,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#314250'},g).textContent=name.toUpperCase()})
 }
 function ensureCustomStations(){if($('buffet').value!=='__custom__')return;
+ const presets=[
+  ['Frío','coldtray',120],['Caliente','hottray',312],['Panes','bakerytray',504],['Postres','desserttray',696],['Bebidas','drinktray',888]
+ ];
+ presets.forEach(([st,type,x])=>{
+  let existing=items.filter(a=>a.type===type&&a.st===st);
+  for(let i=existing.length;i<10;i++){
+   items.push({id:id++,type,x,y:145+i*36,rot:0,st,label:'Nombre del plato',trayDish:''});
+  }
+ });
  render()
 }
 function render(){renderCustomStations();layer.innerHTML='';items.forEach(a=>{let d=D[a.type],g=elem('g',{class:'piece'+(a.id===sel?' selected':''),transform:`translate(${a.x} ${a.y}) rotate(${a.rot})`,'data-id':a.id},layer);elem('rect',{x:-d[2]/2,y:-d[3]/2,width:d[2],height:d[3],rx:5,fill:d[4],stroke:'#56616b','stroke-width':1.5},g);
